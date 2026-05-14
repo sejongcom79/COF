@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COF | Modern Coffee Ordering</title>
+    
+    <!-- Meta tags for GitHub Pages / SEO -->
+    <meta name="description" content="Modern Mobile Kiosk for COF Cafe">
+    <meta name="author" content="COF">
+
+    <!-- CSS / Frameworks -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #f9f9fb;
+            -webkit-tap-highlight-color: transparent;
+            word-break: keep-all;
+        }
+
+        /* Modern Grid Layout */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1.25rem;
+        }
+
+        /* Tabs UI */
+        .category-tab {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .category-tab.active {
+            color: #1a1a1a;
+        }
+        .category-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #1a1a1a;
+            border-radius: 2px;
+        }
+
+        /* Cart Animation */
+        .cart-modal {
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateY(100%);
+        }
+        .cart-modal.open {
+            transform: translateY(0);
+        }
+
+        /* Shadows & Cards */
+        .custom-shadow {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Scroll Customization */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Button Interaction */
+        .btn-active:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header -->
+    <header class="sticky top-0 bg-white/90 backdrop-blur-lg z-30 border-b border-slate-100">
+        <div class="max-w-md mx-auto px-6 py-5 flex justify-between items-center">
+            <h1 class="text-2xl font-black tracking-tighter text-slate-900">COF</h1>
+            <div class="relative cursor-pointer p-2 btn-active" onclick="toggleCart()">
+                <i class="fa-solid fa-bag-shopping text-xl"></i>
+                <span id="cart-count" class="absolute top-0 right-0 bg-black text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold hidden border-2 border-white">0</span>
+            </div>
+        </div>
+        
+        <!-- Category Navigation -->
+        <nav class="max-w-md mx-auto px-4 overflow-x-auto no-scrollbar whitespace-nowrap">
+            <div class="flex space-x-6 px-2 py-2">
+                <button onclick="filterCategory('all')" class="category-tab active px-2 py-2 text-sm font-bold transition-all">전체</button>
+                <button onclick="filterCategory('coffee')" class="category-tab px-2 py-2 text-sm font-semibold text-slate-400 hover:text-slate-600 transition-colors">커피</button>
+                <button onclick="filterCategory('coldbrew')" class="category-tab px-2 py-2 text-sm font-semibold text-slate-400 hover:text-slate-600 transition-colors">콜드브루</button>
+                <button onclick="filterCategory('latte')" class="category-tab px-2 py-2 text-sm font-semibold text-slate-400 hover:text-slate-600 transition-colors">라떼</button>
+                <button onclick="filterCategory('noncoffee')" class="category-tab px-2 py-2 text-sm font-semibold text-slate-400 hover:text-slate-600 transition-colors">논커피</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-md mx-auto px-6 py-8 pb-32">
+        <!-- Best Choice Section -->
+        <section id="best-section" class="mb-10">
+            <div class="flex justify-between items-end mb-4">
+                <h2 class="text-xl font-bold tracking-tight">Best Choice</h2>
+                <span class="text-xs text-slate-400">인기 메뉴</span>
+            </div>
+            <div class="flex space-x-4 overflow-x-auto no-scrollbar pb-4 -mx-1 px-1">
+                <div onclick="quickAdd(22)" class="min-w-[140px] bg-white p-5 rounded-3xl custom-shadow cursor-pointer btn-active transition-all border border-transparent hover:border-slate-100">
+                    <div class="w-full aspect-square bg-rose-50 rounded-2xl mb-4 flex items-center justify-center text-4xl">🍓</div>
+                    <p class="text-sm font-bold text-slate-900">딸기라떼</p>
+                    <p class="text-xs text-slate-400 font-medium mt-1">3,700원</p>
+                </div>
+                <div onclick="quickAdd(1)" class="min-w-[140px] bg-white p-5 rounded-3xl custom-shadow cursor-pointer btn-active transition-all border border-transparent hover:border-slate-100">
+                    <div class="w-full aspect-square bg-amber-50 rounded-2xl mb-4 flex items-center justify-center text-4xl">☕</div>
+                    <p class="text-sm font-bold text-slate-900">아메리카노</p>
+                    <p class="text-xs text-slate-400 font-medium mt-1">1,500원</p>
+                </div>
+                <div onclick="quickAdd(11)" class="min-w-[140px] bg-white p-5 rounded-3xl custom-shadow cursor-pointer btn-active transition-all border border-transparent hover:border-slate-100">
+                    <div class="w-full aspect-square bg-blue-50 rounded-2xl mb-4 flex items-center justify-center text-4xl">🧊</div>
+                    <p class="text-sm font-bold text-slate-900">큐브라떼</p>
+                    <p class="text-xs text-slate-400 font-medium mt-1">4,200원</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu List Section -->
+        <div class="mb-4">
+            <h2 id="menu-title" class="text-xl font-bold tracking-tight">모든 메뉴</h2>
+        </div>
+        <div id="menu-container" class="menu-grid">
+            <!-- Items injected by JS -->
+        </div>
+    </main>
+
+    <!-- Bottom Cart Summary Bar (Sticky) -->
+    <div id="cart-summary" class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 p-5 z-40 hidden shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div>
+                <p class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-0.5">Estimated Total</p>
+                <p id="total-price-bar" class="text-xl font-black text-slate-900">0원</p>
+            </div>
+            <button onclick="toggleCart()" class="bg-black text-white px-10 py-4 rounded-2xl font-bold btn-active transition-all">
+                주문하기
+            </button>
+        </div>
+    </div>
+
+    <!-- Backdrop -->
+    <div id="cart-backdrop" onclick="toggleCart()" class="fixed inset-0 bg-black/60 z-40 hidden opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="cart-modal fixed bottom-0 left-0 right-0 bg-white rounded-t-[3rem] z-50 p-8 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+        <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-8"></div>
+        
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-black">My Order</h2>
+            <button onclick="clearCart()" class="text-xs font-bold bg-slate-100 text-slate-500 px-3 py-1.5 rounded-full hover:bg-red-50 hover:text-red-500 transition-colors">CLEAR ALL</button>
+        </div>
+
+        <div id="cart-items" class="space-y-6 mb-10">
+            <!-- Cart items injected by JS -->
+            <div class="text-center py-12">
+                <div class="text-4xl mb-4 opacity-20">🛒</div>
+                <p class="text-slate-400 font-medium">장바구니가 비어 있습니다.</p>
+            </div>
+        </div>
+
+        <div class="border-t border-slate-50 pt-8 space-y-4 mb-10">
+            <div class="flex justify-between text-slate-400 font-medium">
+                <span>Subtotal</span>
+                <span id="subtotal">0원</span>
+            </div>
+            <div class="flex justify-between text-2xl font-black text-slate-900">
+                <span>Total</span>
+                <span id="total-price-modal">0원</span>
+            </div>
+        </div>
+
+        <button onclick="submitOrder()" class="w-full bg-black text-white py-5 rounded-[2rem] font-bold text-lg btn-active transition-all shadow-xl shadow-black/10">
+            Complete Order
+        </button>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-box" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-10 rounded-[3rem] shadow-2xl z-[60] text-center hidden w-[90%] max-w-xs">
+        <div class="text-6xl mb-6">✅</div>
+        <h3 class="text-2xl font-black mb-3">Order Placed!</h3>
+        <p class="text-slate-500 text-sm leading-relaxed mb-8">맛있는 커피가 곧 준비됩니다.<br>잠시만 기다려 주세요.</p>
+        <button onclick="location.reload()" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold btn-active">확인</button>
+    </div>
+
+    <script>
+        const menuData = [
+            // Coffee
+            { id: 1, name: '아메리카노 (HOT)', price: 1500, category: 'coffee', emoji: '☕' },
+            { id: 2, name: '아메리카노 (ICE)', price: 2000, category: 'coffee', emoji: '🧊' },
+            { id: 3, name: '메가리카노 (32oz)', price: 3000, category: 'coffee', emoji: '🥤' },
+            { id: 4, name: '헤이즐넛 아메리카노', price: 2700, category: 'coffee', emoji: '🌰' },
+            { id: 5, name: '바닐라 아메리카노', price: 2700, category: 'coffee', emoji: '🍦' },
+            { id: 6, name: '꿀아메리카노', price: 2700, category: 'coffee', emoji: '🍯' },
+            
+            // Cold Brew
+            { id: 7, name: '콜드브루 (오리지널)', price: 3500, category: 'coldbrew', emoji: '🌊' },
+            { id: 8, name: '콜드브루 (디카페인)', price: 3500, category: 'coldbrew', emoji: '🌿' },
+            { id: 9, name: '콜드브루 라떼', price: 4000, category: 'coldbrew', emoji: '🥛' },
+
+            // Latte
+            { id: 11, name: '큐브라떼', price: 4200, category: 'latte', emoji: '🧊' },
+            { id: 12, name: '카페라떼', price: 2900, category: 'latte', emoji: '🥛' },
+            { id: 13, name: '카푸치노', price: 2900, category: 'latte', emoji: '☁️' },
+            { id: 14, name: '바닐라라떼', price: 3400, category: 'latte', emoji: '🍨' },
+            { id: 15, name: '연유라떼', price: 3900, category: 'latte', emoji: '🍼' },
+            { id: 16, name: '카라멜마끼아또', price: 3700, category: 'latte', emoji: '🍮' },
+            { id: 17, name: '카페모카', price: 3900, category: 'latte', emoji: '🍫' },
+            { id: 18, name: '티라미수라떼', price: 3900, category: 'latte', emoji: '🧁' },
+
+            // Non Coffee
+            { id: 22, name: '딸기라떼', price: 3700, category: 'noncoffee', emoji: '🍓' },
+            { id: 23, name: '메가초코', price: 3800, category: 'noncoffee', emoji: '🍫' },
+            { id: 24, name: '오레오초코', price: 3900, category: 'noncoffee', emoji: '🍪' },
+            { id: 25, name: '곡물라떼', price: 3300, category: 'noncoffee', emoji: '🌾' },
+            { id: 26, name: '녹차라떼', price: 3500, category: 'noncoffee', emoji: '🍵' },
+            { id: 27, name: '로얄밀크티', price: 3700, category: 'noncoffee', emoji: '🫖' },
+            { id: 28, name: '토피넛라떼', price: 3800, category: 'noncoffee', emoji: '🥜' },
+            { id: 29, name: '고구마라떼', price: 3500, category: 'noncoffee', emoji: '🍠' },
+            { id: 30, name: '흑당버블라떼', price: 3700, category: 'noncoffee', emoji: '⚫' }
+        ];
+
+        let cart = [];
+
+        function renderMenu(items) {
+            const container = document.getElementById('menu-container');
+            container.innerHTML = '';
+            
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'bg-white p-5 rounded-[2rem] custom-shadow flex flex-col items-center text-center cursor-pointer btn-active border border-transparent hover:border-slate-100 transition-all';
+                div.onclick = () => addToCart(item.id);
+                div.innerHTML = `
+                    <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-4xl mb-4 shadow-inner">
+                        ${item.emoji}
+                    </div>
+                    <h3 class="text-[13px] font-bold text-slate-900 leading-tight mb-1">${item.name}</h3>
+                    <p class="text-[11px] font-semibold text-slate-400">${item.price.toLocaleString()}원</p>
+                    <div class="mt-4 w-9 h-9 rounded-2xl bg-slate-900 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-plus text-[10px]"></i>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function filterCategory(category) {
+            const tabs = document.querySelectorAll('.category-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active', 'text-slate-900');
+                tab.classList.add('text-slate-400');
+            });
+            
+            const selectedTab = [...tabs].find(t => t.textContent.toLowerCase().includes(category) || (category === 'all' && t.textContent === '전체'));
+            if(selectedTab) {
+                selectedTab.classList.add('active', 'text-slate-900');
+                selectedTab.classList.remove('text-slate-400');
+            }
+
+            const menuTitle = document.getElementById('menu-title');
+            if (category === 'all') {
+                renderMenu(menuData);
+                document.getElementById('best-section').style.display = 'block';
+                menuTitle.innerText = "모든 메뉴";
+            } else {
+                const filtered = menuData.filter(item => item.category === category);
+                renderMenu(filtered);
+                document.getElementById('best-section').style.display = 'none';
+                menuTitle.innerText = category.toUpperCase();
+            }
+        }
+
+        function addToCart(id) {
+            const product = menuData.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            updateUI();
+        }
+
+        function quickAdd(id) {
+            addToCart(id);
+            // Visual feedback for Best Choice cards
+            const btn = event.currentTarget;
+            btn.classList.add('ring-4', 'ring-black/5');
+            setTimeout(() => btn.classList.remove('ring-4', 'ring-black/5'), 400);
+        }
+
+        function updateQuantity(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.id !== id);
+                }
+            }
+            updateUI();
+        }
+
+        function clearCart() {
+            cart = [];
+            updateUI();
+            toggleCart();
+        }
+
+        function updateUI() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const countLabel = document.getElementById('cart-count');
+            const summaryBar = document.getElementById('cart-summary');
+            
+            if (count > 0) {
+                countLabel.innerText = count;
+                countLabel.classList.remove('hidden');
+                summaryBar.classList.remove('hidden');
+            } else {
+                countLabel.classList.add('hidden');
+                summaryBar.classList.add('hidden');
+            }
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const formattedTotal = total.toLocaleString() + '원';
+            
+            document.getElementById('total-price-bar').innerText = formattedTotal;
+            document.getElementById('total-price-modal').innerText = formattedTotal;
+            document.getElementById('subtotal').innerText = formattedTotal;
+
+            const cartItemsContainer = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="text-4xl mb-4 opacity-20">🛒</div>
+                        <p class="text-slate-400 font-medium">장바구니가 비어 있습니다.</p>
+                    </div>`;
+            } else {
+                cartItemsContainer.innerHTML = cart.map(item => `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-5">
+                            <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-2xl shadow-inner">${item.emoji}</div>
+                            <div>
+                                <p class="font-bold text-slate-900">${item.name}</p>
+                                <p class="text-xs font-semibold text-slate-400 mt-1">${item.price.toLocaleString()}원</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4 bg-slate-100 px-4 py-2 rounded-2xl">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="w-5 h-5 flex items-center justify-center text-slate-400 btn-active"><i class="fa-solid fa-minus text-[10px]"></i></button>
+                            <span class="text-sm font-black w-4 text-center">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="w-5 h-5 flex items-center justify-center text-slate-900 btn-active"><i class="fa-solid fa-plus text-[10px]"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            const backdrop = document.getElementById('cart-backdrop');
+            
+            if (modal.classList.contains('open')) {
+                modal.classList.remove('open');
+                backdrop.classList.add('opacity-0');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+            } else {
+                modal.classList.add('open');
+                backdrop.classList.remove('hidden');
+                setTimeout(() => backdrop.classList.remove('opacity-0'), 10);
+            }
+        }
+
+        function submitOrder() {
+            if (cart.length === 0) return;
+            document.getElementById('success-box').classList.remove('hidden');
+            document.getElementById('cart-modal').classList.remove('open');
+            document.getElementById('cart-backdrop').classList.add('opacity-0');
+            setTimeout(() => document.getElementById('cart-backdrop').classList.add('hidden'), 300);
+        }
+
+        // App Start
+        window.onload = () => {
+            renderMenu(menuData);
+        }
+    </script>
+</body>
+</html>
